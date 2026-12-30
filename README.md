@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 # AI-Based Student Support Chatbot
 
@@ -28,7 +28,23 @@ The application uses Google's Gemini API to generate responses and maintains a d
 
 The system is designed to provide assistance beyond a fixed list of frequently asked questions.
 
-## 02. Key Features
+## 02. Screenshots
+
+The following screenshots provide a visual overview of the application's interface and its student and administrator functionality.
+
+### Application Home Page
+
+![Application Home Page](screenshots/front%20page.png)
+
+### Student Interface
+
+![Student Interface](screenshots/student%20page.png)
+
+### Administration Dashboard
+
+![Administration Dashboard](screenshots/admin%20dashboard.png)
+
+## 03. Key Features
 
 ### Student Portal
 
@@ -60,7 +76,7 @@ The system is designed to provide assistance beyond a fixed list of frequently a
 - Responsive interface with CSS animations.
 - Reduced-motion support for accessibility.
 
-## 03. How the System Works
+## 04. How the System Works
 
 The application combines Flask, SQLite, the Gemini API, and a browser-based interface.
 
@@ -87,7 +103,7 @@ flowchart TD
     P --> Q[Display Response to Student]
 ```
 
-## 04. Technology Stack
+## 05. Technology Stack
 
 | Component | Technology | Purpose |
 |---|---|---|
@@ -102,7 +118,7 @@ flowchart TD
 | Security | Flask-WTF | CSRF protection |
 | Environment | python-dotenv | Environment variable management |
 
-## 05. Project Structure
+## 06. Project Structure
 
 ```text
 AI-Chatbot-for-Student-Support-Services/
@@ -122,18 +138,25 @@ AI-Chatbot-for-Student-Support-Services/
 │   └── student_chats.html
 │
 ├── static/
-│   └── css/
-│       └── style.css
+│   ├── css/
+│   │   └── style.css
+│   └── images/
+│       └── aktu_logo.png
 │
-├── .env
+├── screenshots/
+│   ├── admin dashboard.png
+│   ├── front page.png
+│   └── student page.png
+│
+├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-*The structure above represents the main application files. Your local repository may contain additional files.*
+**Note:** The `.env` file is created locally during setup and is intentionally excluded from version control. The `.env.example` file provides the required configuration template.
 
-## 06. Installation and Setup
+## 07. Installation and Setup
 
 Follow these steps to run the project locally on Windows.
 
@@ -177,15 +200,11 @@ Install the project dependencies:
 python -m pip install -r requirements.txt
 ```
 
-If the repository does not contain a `requirements.txt` file, install the required packages:
-
-```bash
-python -m pip install Flask Flask-WTF google-genai python-dotenv
-```
-
 ### Step 4 — Configure Environment Variables
 
 Create a file named `.env` in the root directory of the project.
+
+You can use `.env.example` as a reference for the required variables.
 
 Add the following configuration:
 
@@ -244,7 +263,7 @@ Once the Flask development server starts, open your browser and visit:
 
 The application should now be accessible locally.
 
-## 07. Application Usage
+## 08. Application Usage
 
 ### For Students
 
@@ -268,7 +287,7 @@ The application should now be accessible locally.
 7. Add new FAQs to improve the available support information.
 8. View individual student conversations when necessary.
 
-## 08. Database Design
+## 09. Database Design
 
 SQLite is used as the application's database.
 
@@ -283,7 +302,7 @@ The main database tables include:
 
 The database allows the application to maintain user accounts, preserve conversations, and support administrative operations.
 
-## 09. Security and Privacy
+## 10. Security and Privacy
 
 The application incorporates several basic security measures:
 
@@ -292,11 +311,11 @@ The application incorporates several basic security measures:
 - Administrative routes are protected by role-based checks.
 - CSRF protection is implemented using Flask-WTF.
 - Sensitive configuration values are maintained in environment variables.
-- Database files and virtual environments should remain outside version control.
+- Database files and virtual environments remain outside version control.
 
 **Security recommendation:** Use a strong Flask secret key, protect your Gemini API key, and configure secure session-cookie settings before deploying the application publicly.
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Possible Solution |
 |---|---|
@@ -308,7 +327,7 @@ The application incorporates several basic security measures:
 | Port already in use | Stop the other process using the port or configure a different Flask port. |
 | Environment variables not loading | Check the `.env` filename and its location in the project root. |
 
-## 11. Future Improvements
+## 12. Future Improvements
 
 The project can be extended with additional capabilities:
 
@@ -321,14 +340,14 @@ The project can be extended with additional capabilities:
 - Analytics and reporting for administrators.
 - Deployment on a cloud hosting platform.
 
-## 12. Limitations
+## 13. Limitations
 
 - AI responses depend on the availability and configuration of the Gemini API.
 - AI-generated information may not always be accurate and should be verified for important academic or administrative decisions.
 - The FAQ fallback uses basic keyword matching and may not understand every variation of a question.
 - The application requires further production-level security and deployment configuration before public institutional use.
 
-## 13. Contributing
+## 14. Contributing
 
 Contributions and suggestions are welcome.
 
@@ -341,7 +360,7 @@ If you would like to contribute:
 5. Commit your changes.
 6. Submit a pull request with a clear description.
 
-## 14. Disclaimer
+## 15. Disclaimer
 
 This project is developed for educational and academic purposes.
 
@@ -349,7 +368,7 @@ It is an independent student-support application and is not an official product 
 
 Information provided by the chatbot should be verified through the appropriate official college or university channels.
 
-## 15. License
+## 16. License
 
 No license has currently been specified for this repository. Unless a license is added, the project should not be assumed to be available for unrestricted reuse or redistribution.
 
