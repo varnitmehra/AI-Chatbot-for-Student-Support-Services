@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AKTU Sahayak | Student Support Portal</title>
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="ambient ambient-three" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="{{ url_for('chat') if g.user and g.user.role != 'admin' else url_for('admin') if g.user else url_for('login') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/aktu_logo.png') }}" alt="">
+        <span>AKTU Sahayak<small>Student Support Portal</small></span>
+      </a>
+      {% if g.user %}
+      <nav class="site-nav" aria-label="Main navigation">
+        {% if g.user.role == 'admin' %}
+        <a href="{{ url_for('admin') }}">Dashboard</a>
+        <a href="{{ url_for('chat') }}">Chat</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="light" type="submit">Log out</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap site-main">
+    {% for message in get_flashed_messages() %}
+    <div class="flash" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-foot">Academic project. Not an official AKTU website.</footer>
+</body>
+</html>

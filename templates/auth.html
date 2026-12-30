@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-intro">
+    <span class="eyebrow">AKTU STUDENT SUPPORT PORTAL</span>
+    <h1>Namaste 👋 How can we help you today?</h1>
+    <p>Ask <b>AKTU Sahayak</b> about <span id="typed" class="typed">admissions</span></p>
+    <div class="topics" role="group" aria-label="Explore help topics">
+      <button type="button" aria-pressed="true" data-q="Where is the exam timetable published?">📝 Exams</button>
+      <button type="button" aria-pressed="false" data-q="How can I pay my fees?">💳 Fees</button>
+      <button type="button" aria-pressed="false" data-q="What is the minimum attendance required?">📅 Attendance</button>
+      <button type="button" aria-pressed="false" data-q="How many books can I borrow?">📚 Library</button>
+    </div>
+    <div class="auth-note"><span class="note-icon">✦</span><span>Try asking: <b id="sample">Where is the exam timetable published?</b></span></div>
+    <ol class="steps"><li>Sign in</li><li>Ask your question</li><li>Get an answer</li></ol>
+  </div>
+
+  <div class="panel auth-card">
+    <div class="panel-heading">
+      <span class="eyebrow">{{ "NEW ACCOUNT" if register else "YOUR ACCOUNT" }}</span>
+      <h2 id="card-title">{{ "Register" if register else ("Admin login" if login_as == "admin" else "Student login") }}</h2>
+    </div>
+
+    {% if register %}
+    <form method="post" action="{{ url_for('register') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" autocomplete="name" placeholder="Enter your full name" maxlength="80" required>
+
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="120" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+
+      <button class="btn btn-primary btn-block" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    {% else %}
+    <div class="login-tabs" role="group" aria-label="Choose login type">
+      <button type="button" data-role="student" aria-pressed="{{ 'false' if login_as == 'admin' else 'true' }}">🎓 Student</button>
+      <button type="button" data-role="admin" aria-pressed="{{ 'true' if login_as == 'admin' else 'false' }}">🛡️ Admin</button>
+    </div>
+    <form method="post" action="{{ url_for('login') }}" class="form-stack">
+      <input type="hidden" name="login_as" id="login-as" value="{{ login_as or 'student' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="120" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+
+      <button class="btn btn-primary btn-block" type="submit">Log in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch" id="signup" {% if login_as == "admin" %}hidden{% endif %}>New student? <a href="{{ url_for('register') }}">Create an account</a></p>
+    {% endif %}
+  </div>
+</section>
+<script>
+  (function () {
+    const press = (buttons, chosen) => buttons.forEach(b => b.setAttribute("aria-pressed", b === chosen));
+
+    const topics = document.querySelectorAll(".topics button");
+    topics.forEach(t => t.addEventListener("click", () => {
+      press(topics, t);
+      document.getElementById("sample").textContent = t.dataset.q;
+    }));
+
+    const tabs = document.querySelectorAll(".login-tabs button");
+    tabs.forEach(t => t.addEventListener("click", () => {
+      const admin = t.dataset.role === "admin";
+      press(tabs, t);
+      document.getElementById("login-as").value = t.dataset.role;
+      document.getElementById("card-title").textContent = admin ? "Admin login" : "Student login";
+      document.getElementById("signup").hidden = admin;
+    }));
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const words = ["admissions", "examinations", "fee payments", "attendance", "the library"];
+    const out = document.getElementById("typed");
+    let word = 0, length = words[0].length, step = -1;
+    (function type() {
+      length += step;
+      out.textContent = words[word].slice(0, length);
+      let wait = step > 0 ? 90 : 45;
+      if (length === 0) { step = 1; word = (word + 1) % words.length; }
+      else if (length === words[word].length) { step = -1; wait = 1600; }
+      setTimeout(type, wait);
+    })();
+  })();
+</script>
+{% endblock %}

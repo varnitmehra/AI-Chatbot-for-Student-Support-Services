@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">PORTAL MANAGEMENT</span>
+      <h1>Student chat history</h1>
+      <p>Review recent student questions and chatbot responses.</p>
+    </div>
+    <a href="{{ url_for('admin') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+
+  <section class="panel admin-section">
+
+    <form method="get" class="search-form">
+      <input type="search" name="q" value="{{ search }}"
+             placeholder="Search student, email or question...">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a href="{{ url_for('admin_chats') }}" class="btn btn-outline">Reset</a>
+    </form>
+
+    <div class="section-heading">
+      <h2>Conversation records</h2>
+      <span class="count-pill">{{ chats|length }} records</span>
+    </div>
+
+    {% if chats %}
+      <div class="recent-chat-list">
+
+        {% for item in chats %}
+        <article class="recent-chat-item">
+
+          <div class="recent-chat-avatar">
+            {{ item.name[0]|upper }}
+          </div>
+
+          <div class="recent-chat-content">
+            <strong>{{ item.name }}</strong>
+            <span class="recent-chat-email">{{ item.email }}</span>
+
+            <p><b>Student:</b> {{ item.question }}</p>
+            <p class="recent-answer"><b>Chatbot:</b> {{ item.answer }}</p>
+
+            <small>{{ item.created_at }}</small>
+
+            <p>
+              <a href="{{ url_for('student_chats', user_id=item.user_id) }}">
+                View this student's complete history →
+              </a>
+            </p>
+          </div>
+
+        </article>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <strong>No conversations found</strong>
+        <p>There are no matching chat records.</p>
+      </div>
+    {% endif %}
+
+  </section>
+</section>
+{% endblock %}

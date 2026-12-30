@@ -1,0 +1,355 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-page">
+
+  <!-- Dashboard heading -->
+  <div class="page-heading admin-heading">
+    <div>
+      <span class="eyebrow">STUDENT SUPPORT • ADMINISTRATION</span>
+      <h1>Admin dashboard</h1>
+      <p>Monitor students, conversations and your chatbot knowledge base.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline" type="submit">Log out</button>
+    </form>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span class="stat-label">TOTAL STUDENTS</span>
+      <strong>{{ stats.students }}</strong>
+      <span class="stat-foot">Registered student accounts</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">TOTAL FAQs</span>
+      <strong>{{ stats.faqs }}</strong>
+      <span class="stat-foot">Knowledge base entries</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">TOTAL CHATS</span>
+      <strong>{{ stats.chats }}</strong>
+      <span class="stat-foot">Student conversations</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">UNANSWERED</span>
+      <strong>{{ stats.unanswered }}</strong>
+      <span class="stat-foot">Questions awaiting review</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">ADMIN ACCOUNTS</span>
+      <strong>{{ stats.admins }}</strong>
+      <span class="stat-foot">Portal administrators</span>
+    </div>
+
+  </div>
+
+  <!-- Quick navigation -->
+  <section class="admin-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">QUICK ACCESS</span>
+        <h2>Portal management</h2>
+      </div>
+    </div>
+
+    <div class="admin-shortcuts">
+
+      <a href="{{ url_for('admin_students') }}" class="shortcut-card">
+        <span class="shortcut-icon">♙</span>
+        <strong>Student directory</strong>
+        <span>View and search registered students</span>
+        <span class="shortcut-link">Manage students →</span>
+      </a>
+
+      <a href="{{ url_for('admin_chats') }}" class="shortcut-card">
+        <span class="shortcut-icon">▤</span>
+        <strong>Chat history</strong>
+        <span>Review student conversations</span>
+        <span class="shortcut-link">View conversations →</span>
+      </a>
+
+      <a href="#add-faq" class="shortcut-card">
+        <span class="shortcut-icon">＋</span>
+        <strong>Knowledge base</strong>
+        <span>Add or update chatbot answers</span>
+        <span class="shortcut-link">Manage FAQs →</span>
+      </a>
+
+      <a href="#unanswered" class="shortcut-card">
+        <span class="shortcut-icon">?</span>
+        <strong>Review questions</strong>
+        <span>Improve answers to missed questions</span>
+        <span class="shortcut-link">Review queue →</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Recent activity -->
+  <section class="panel admin-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">RECENT ACTIVITY</span>
+        <h2>Latest student conversations</h2>
+      </div>
+
+      <a href="{{ url_for('admin_chats') }}" class="btn btn-outline btn-small">
+        View all
+      </a>
+    </div>
+
+    {% if recent_chats %}
+      <div class="recent-chat-list">
+
+        {% for item in recent_chats %}
+        <article class="recent-chat-item">
+
+          <div class="recent-chat-avatar">
+            {{ item.name[0]|upper }}
+          </div>
+
+          <div class="recent-chat-content">
+            <strong>{{ item.name }}</strong>
+            <span class="recent-chat-email">{{ item.email }}</span>
+            <p><b>Question:</b> {{ item.question }}</p>
+            <p class="recent-answer"><b>Bot:</b> {{ item.answer }}</p>
+            <small>{{ item.created_at }}</small>
+          </div>
+
+          <a href="{{ url_for('student_chats', user_id=item.user_id) }}"
+             class="btn btn-small btn-outline">
+            History
+          </a>
+
+        </article>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span>▤</span>
+        <strong>No conversations yet</strong>
+        <p>Student conversations will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Add FAQ -->
+  <section class="panel admin-section" id="add-faq">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">KNOWLEDGE BASE</span>
+        <h2>Add a new FAQ</h2>
+      </div>
+      <span class="section-icon">＋</span>
+    </div>
+
+    <form method="post" action="{{ url_for('save_faq') }}" class="faq-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="faq_id" value="">
+
+      <div class="form-field">
+        <label for="new-category">Category</label>
+        <input id="new-category" name="category" type="text"
+               maxlength="60" placeholder="e.g. Admissions" required>
+      </div>
+
+      <div class="form-field">
+        <label for="new-question">Question</label>
+        <input id="new-question" name="question" type="text"
+               maxlength="500"
+               placeholder="Enter a common student question" required>
+      </div>
+
+      <div class="form-field form-field-wide">
+        <label for="new-answer">Answer</label>
+        <textarea id="new-answer" name="answer" rows="4"
+                  placeholder="Write a clear and accurate answer…" required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save FAQ</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Unanswered questions -->
+  <section class="panel admin-section" id="unanswered">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">REVIEW QUEUE</span>
+        <h2>Unanswered student questions</h2>
+      </div>
+      <span class="count-pill">{{ unanswered|length }} pending</span>
+    </div>
+
+    {% if unanswered %}
+      <div class="pending-list">
+
+        {% for item in unanswered %}
+        <article class="pending-item">
+
+          <div class="pending-question">
+            <span class="pending-mark">?</span>
+            <p>{{ item.question }}</p>
+          </div>
+
+          <div class="pending-actions">
+
+            <details class="inline-details">
+              <summary class="btn btn-small btn-primary">
+                Create FAQ from this
+              </summary>
+
+              <form method="post" action="{{ url_for('save_faq') }}"
+                    class="pending-form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="faq_id" value="">
+                <input type="hidden" name="pending_id" value="{{ item.id }}">
+
+                <label>
+                  Category
+                  <input name="category" type="text" maxlength="60"
+                         placeholder="Category" required>
+                </label>
+
+                <label>
+                  Question
+                  <input name="question" type="text" maxlength="500"
+                         value="{{ item.question }}" required>
+                </label>
+
+                <label>
+                  Answer
+                  <textarea name="answer" rows="3" required></textarea>
+                </label>
+
+                <button class="btn btn-primary btn-small" type="submit">
+                  Save answer
+                </button>
+
+              </form>
+            </details>
+
+            <form method="post"
+                  action="{{ url_for('delete', table='unanswered', item_id=item.id) }}"
+                  onsubmit="return confirm('Delete this unanswered question?');">
+
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-danger-outline" type="submit">
+                Delete
+              </button>
+            </form>
+
+          </div>
+        </article>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span>✓</span>
+        <strong>All caught up</strong>
+        <p>There are no unanswered questions right now.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Existing FAQs -->
+  <section class="panel admin-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">MANAGE CONTENT</span>
+        <h2>Existing FAQs</h2>
+      </div>
+      <span class="count-pill">{{ faqs|length }} entries</span>
+    </div>
+
+    {% if faqs %}
+      <div class="faq-list">
+
+        {% for faq in faqs %}
+        <details class="faq-item">
+
+          <summary>
+            <span class="faq-category">{{ faq.category }}</span>
+            <strong>{{ faq.question }}</strong>
+            <span class="summary-chevron">⌄</span>
+          </summary>
+
+          <div class="faq-detail">
+
+            <p class="faq-answer-preview">{{ faq.answer }}</p>
+
+            <details class="edit-details">
+              <summary class="btn btn-small btn-outline">Edit FAQ</summary>
+
+              <form method="post" action="{{ url_for('save_faq') }}"
+                    class="faq-form edit-form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="faq_id" value="{{ faq.id }}">
+
+                <div class="form-field">
+                  <label>Category</label>
+                  <input name="category" type="text" maxlength="60"
+                         value="{{ faq.category }}" required>
+                </div>
+
+                <div class="form-field">
+                  <label>Question</label>
+                  <input name="question" type="text" maxlength="500"
+                         value="{{ faq.question }}" required>
+                </div>
+
+                <div class="form-field form-field-wide">
+                  <label>Answer</label>
+                  <textarea name="answer" rows="4" required>{{ faq.answer }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary btn-small" type="submit">
+                    Update FAQ
+                  </button>
+                </div>
+
+              </form>
+            </details>
+
+            <form method="post"
+                  action="{{ url_for('delete', table='faqs', item_id=faq.id) }}"
+                  onsubmit="return confirm('Delete this FAQ?');">
+
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-danger-outline" type="submit">
+                Delete FAQ
+              </button>
+            </form>
+
+          </div>
+        </details>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span>＋</span>
+        <strong>No FAQs yet</strong>
+        <p>Add your first FAQ using the form above.</p>
+      </div>
+    {% endif %}
+  </section>
+
+</section>
+{% endblock %}

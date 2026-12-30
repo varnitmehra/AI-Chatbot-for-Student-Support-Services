@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">STUDENT RECORD</span>
+      <h1>{{ student.name }}</h1>
+      <p>{{ student.email }}</p>
+    </div>
+    <a href="{{ url_for('admin_students') }}" class="btn btn-outline">
+      ← Student directory
+    </a>
+  </div>
+
+  <section class="panel admin-section">
+
+    <div class="section-heading">
+      <h2>Complete chat history</h2>
+      <span class="count-pill">{{ chats|length }} conversations</span>
+    </div>
+
+    {% if chats %}
+      <div class="recent-chat-list">
+
+        {% for item in chats %}
+        <article class="recent-chat-item">
+          <div class="recent-chat-content">
+            <p><b>Student:</b> {{ item.question }}</p>
+            <p class="recent-answer"><b>Chatbot:</b> {{ item.answer }}</p>
+            <small>{{ item.created_at }}</small>
+          </div>
+        </article>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <strong>No chat history</strong>
+        <p>This student has not started a conversation yet.</p>
+      </div>
+    {% endif %}
+
+  </section>
+</section>
+{% endblock %}

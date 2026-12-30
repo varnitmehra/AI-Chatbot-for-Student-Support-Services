@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">PORTAL MANAGEMENT</span>
+      <h1>Student directory</h1>
+      <p>View and search registered student accounts.</p>
+    </div>
+    <a href="{{ url_for('admin') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+
+  <section class="panel admin-section">
+
+    <form method="get" class="search-form">
+      <input type="search" name="q" value="{{ search }}"
+             placeholder="Search by student name or email...">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a href="{{ url_for('admin_students') }}" class="btn btn-outline">Reset</a>
+    </form>
+
+    <div class="section-heading">
+      <h2>Registered students</h2>
+      <span class="count-pill">{{ students|length }} results</span>
+    </div>
+
+    {% if students %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student name</th>
+            <th>Email address</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td>#{{ student.id }}</td>
+            <td><strong>{{ student.name }}</strong></td>
+            <td>{{ student.email }}</td>
+            <td>
+              <a class="btn btn-small btn-outline"
+                 href="{{ url_for('student_chats', user_id=student.id) }}">
+                View chats
+              </a>
+              <form method="post" class="inline-form"
+                    action="{{ url_for('delete_student', user_id=student.id) }}"
+                    data-name="{{ student.name }}"
+                    onsubmit="return confirm('Permanently remove ' + this.dataset.name + ' and all their chats? This cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-small btn-danger-outline" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <strong>No students found</strong>
+      <p>Try a different name or email search.</p>
+    </div>
+    {% endif %}
+
+  </section>
+</section>
+{% endblock %}

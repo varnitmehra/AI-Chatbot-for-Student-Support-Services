@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="chat-page">
+  <div class="page-heading chat-heading">
+    <div>
+      <span class="eyebrow">YOUR STUDENT HELP DESK</span>
+      <h1>Hi{% if g.user and g.user.name %}, {{ g.user.name }}{% endif %} 👋</h1>
+      <p>Ask a question about college life. I’ll do my best to point you in the right direction.</p>
+    </div>
+    <div class="heading-actions">
+      <form method="post" action="{{ url_for('clear') }}" onsubmit="return confirm('Clear your entire chat history?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline" type="submit">Clear chat</button>
+      </form>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <aside class="chat-sidebar panel">
+      <div class="sidebar-title">
+        <span class="status-dot"></span>
+        <strong>AKTU Sahayak</strong>
+      </div>
+      <p class="muted small">Here are a few things you can ask about.</p>
+      <div class="topic-list">
+        <span>Admissions</span><span>Examinations</span><span>Fee payments</span><span>Attendance</span><span>Library</span>
+      </div>
+      <div class="privacy-note">
+        <strong>Helpful tip</strong>
+        <p>For the most accurate answer, include your course, semester or the relevant college department.</p>
+      </div>
+    </aside>
+
+    <section class="conversation panel" aria-label="Chat conversation">
+      <div class="conversation-top">
+        <div>
+          <strong>Conversation</strong>
+          <span class="muted small">Your recent questions and answers</span>
+        </div>
+        <span class="assistant-badge"><span class="status-dot"></span> Assistant online</span>
+      </div>
+
+      <div class="messages" id="messages">
+        {% if chats %}
+          {% for item in chats %}
+          <article class="message-row message-user">
+            <div class="message-avatar user-avatar">You</div>
+            <div class="message-content">
+              <span class="message-label">YOUR QUESTION</span>
+              <div class="message-bubble">{{ item.question }}</div>
+              <time>{{ item.created_at if item.created_at else "" }}</time>
+            </div>
+          </article>
+          <article class="message-row message-assistant">
+            <div class="message-avatar assistant-avatar">AI</div>
+            <div class="message-content">
+              <span class="message-label">STUDENT SUPPORT AI</span>
+              <div class="message-bubble">{{ item.answer }}</div>
+            </div>
+          </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-chat">
+            <div class="empty-icon">✦</div>
+            <h2>How can I help you today?</h2>
+            <p>Type your question below to get started.</p>
+            <div class="suggestion-list">
+              <span>What documents are needed for admission?</span>
+              <span>Where can I find the exam timetable?</span>
+              <span>What is the attendance requirement?</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <form method="post" action="{{ url_for('chat') }}" class="chat-composer">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="visually-hidden" for="question">Your question</label>
+        <input id="question" name="question" type="text" maxlength="500" placeholder="Type your question here…" autocomplete="off" required>
+        <button class="btn btn-primary send-button" type="submit">Send <span aria-hidden="true">➤</span></button>
+      </form>
+      <p class="composer-hint">Please avoid sharing passwords or other sensitive personal information.</p>
+    </section>
+  </div>
+</section>
+<script>
+  (function () {
+    const messages = document.getElementById("messages");
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  })();
+</script>
+{% endblock %}
