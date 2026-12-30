@@ -14,28 +14,55 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from chatbot import get_answer
 from db import init_db, query
 
+
+# -------------------------
+# Application configuration
+# -------------------------
+
 load_dotenv()
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
+secret_key = os.getenv("SECRET_KEY")
+
+if not secret_key:
+    raise RuntimeError(
+        "SECRET_KEY is missing. Please configure it in your .env file."
+    )
+
+app.config["SECRET_KEY"] = secret_key
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.getenv("FLASK_ENV") == "production"
+)
 
 CSRFProtect(app)
+
 init_db()
 
+
+# -------------------------
+# User authentication
+# -------------------------
 
 @app.before_request
 def load_user():
     user_id = session.get("user_id")
 
     if user_id:
-        rows = query("SELECT * FROM users WHERE id=?", (user_id,))
+        rows = query(
+            "SELECT * FROM users WHERE id=?",
+            (user_id,)
+        )
+
         g.user = rows[0] if rows else None
 
-        # SQLite can reuse a deleted user's id, so the session must also match.
+        # Invalidate sessions when the user's password changes
+        # or when their account no longer exists.
         if g.user and session.get("stamp") != g.user["password_hash"][-16:]:
             g.user = None
+            session.clear()
     else:
         g.user = None
 
@@ -45,7 +72,9 @@ def login_required(view):
     def wrapped(*args, **kwargs):
         if not g.user:
             return redirect(url_for("login"))
+
         return view(*args, **kwargs)
+
     return wrapped
 
 
@@ -55,9 +84,15 @@ def admin_required(view):
     def wrapped(*args, **kwargs):
         if g.user["role"] != "admin":
             abort(403)
+
         return view(*args, **kwargs)
+
     return wrapped
 
+
+# -------------------------
+# Helper functions
+# -------------------------
 
 def field(name, limit=1000):
     return request.form.get(name, "").strip()[:limit]
@@ -84,15 +119,22 @@ def register():
         password = request.form.get("password", "")
 
         if not name or "@" not in email or len(password) < 8:
-            flash("Enter your name, a valid email and a password of 8+ characters.")
+            flash(
+                "Enter your name, a valid email and a password of 8+ characters."
+            )
         else:
             try:
                 query(
-                    "INSERT INTO users(name,email,password_hash) VALUES(?,?,?)",
+                    """
+                    INSERT INTO users(name, email, password_hash)
+                    VALUES (?, ?, ?)
+                    """,
                     (name, email, generate_password_hash(password))
                 )
+
                 flash("Account created. Please log in.")
                 return redirect(url_for("login"))
+
             except sqlite3.IntegrityError:
                 flash("That email is already registered.")
 
@@ -121,6 +163,7 @@ def login():
             request.form.get("password", "")
         ):
             session.clear()
+
             session["user_id"] = rows[0]["id"]
             session["stamp"] = rows[0]["password_hash"][-16:]
 
@@ -131,7 +174,11 @@ def login():
 
         flash(f"Wrong email or password for {login_as} login.")
 
-    return render_template("auth.html", register=False, login_as=login_as)
+    return render_template(
+        "auth.html",
+        register=False,
+        login_as=login_as
+    )
 
 
 @app.post("/logout")
@@ -154,7 +201,13 @@ def chat():
 
         if question:
             recent = query(
-                "SELECT * FROM chats WHERE user_id=? ORDER BY id DESC LIMIT 3",
+                """
+                SELECT *
+                FROM chats
+                WHERE user_id=?
+                ORDER BY id DESC
+                LIMIT 3
+                """,
                 (uid,)
             )
 
@@ -165,7 +218,10 @@ def chat():
             )
 
             query(
-                "INSERT INTO chats(user_id,question,answer) VALUES(?,?,?)",
+                """
+                INSERT INTO chats(user_id, question, answer)
+                VALUES (?, ?, ?)
+                """,
                 (uid, question, reply)
             )
 
@@ -178,7 +234,12 @@ def chat():
         return redirect(url_for("chat"))
 
     chats = query(
-        "SELECT * FROM chats WHERE user_id=? ORDER BY id",
+        """
+        SELECT *
+        FROM chats
+        WHERE user_id=?
+        ORDER BY id
+        """,
         (uid,)
     )
 
@@ -188,7 +249,11 @@ def chat():
 @app.post("/clear")
 @login_required
 def clear():
-    query("DELETE FROM chats WHERE user_id=?", (g.user["id"],))
+    query(
+        "DELETE FROM chats WHERE user_id=?",
+        (g.user["id"],)
+    )
+
     flash("Your chat history has been cleared.")
     return redirect(url_for("chat"))
 
@@ -218,12 +283,20 @@ def admin():
         )
     }
 
-    faqs = query("SELECT * FROM faqs ORDER BY category, id")
-    unanswered = query("SELECT * FROM unanswered ORDER BY id DESC")
+    faqs = query(
+        "SELECT * FROM faqs ORDER BY category, id"
+    )
 
+    unanswered = query(
+        "SELECT * FROM unanswered ORDER BY id DESC"
+    )
+
+    # Include user_id so the admin dashboard can generate
+    # links to individual students' chat histories.
     recent_chats = query("""
         SELECT chats.id, chats.question, chats.answer,
-               chats.created_at, users.name, users.email
+               chats.created_at, users.id AS user_id,
+               users.name, users.email
         FROM chats
         JOIN users ON users.id = chats.user_id
         ORDER BY chats.id DESC
@@ -256,6 +329,7 @@ def admin_students():
               AND (name LIKE ? OR email LIKE ?)
             ORDER BY name
         """, (f"%{q}%", f"%{q}%"))
+
     else:
         students = query("""
             SELECT id, name, email, role
@@ -279,15 +353,27 @@ def admin_students():
 @admin_required
 def delete_student(user_id):
     rows = query(
-        "SELECT name FROM users WHERE id=? AND role='student'", (user_id,)
+        "SELECT name FROM users WHERE id=? AND role='student'",
+        (user_id,)
     )
 
     if not rows:
         abort(404)
 
-    query("DELETE FROM chats WHERE user_id=?", (user_id,))
-    query("DELETE FROM users WHERE id=? AND role='student'", (user_id,))
-    flash(f"{rows[0]['name']} and their chat history have been removed.")
+    query(
+        "DELETE FROM chats WHERE user_id=?",
+        (user_id,)
+    )
+
+    query(
+        "DELETE FROM users WHERE id=? AND role='student'",
+        (user_id,)
+    )
+
+    flash(
+        f"{rows[0]['name']} and their chat history have been removed."
+    )
+
     return redirect(url_for("admin_students"))
 
 
@@ -312,6 +398,7 @@ def admin_chats():
                OR chats.question LIKE ?
             ORDER BY chats.id DESC
         """, (f"%{q}%", f"%{q}%", f"%{q}%"))
+
     else:
         chats = query("""
             SELECT chats.id, chats.question, chats.answer,
@@ -338,7 +425,11 @@ def admin_chats():
 @admin_required
 def student_chats(user_id):
     students = query(
-        "SELECT id, name, email FROM users WHERE id=? AND role='student'",
+        """
+        SELECT id, name, email
+        FROM users
+        WHERE id=? AND role='student'
+        """,
         (user_id,)
     )
 
@@ -377,20 +468,32 @@ def save_faq():
 
     if not all(values):
         flash("Fill in category, question and answer.")
+
     else:
         if faq_id:
             query(
-                "UPDATE faqs SET category=?, question=?, answer=? WHERE id=?",
+                """
+                UPDATE faqs
+                SET category=?, question=?, answer=?
+                WHERE id=?
+                """,
                 values + (faq_id,)
             )
+
         else:
             query(
-                "INSERT INTO faqs(category,question,answer) VALUES(?,?,?)",
+                """
+                INSERT INTO faqs(category, question, answer)
+                VALUES (?, ?, ?)
+                """,
                 values
             )
 
         if pending_id:
-            query("DELETE FROM unanswered WHERE id=?", (pending_id,))
+            query(
+                "DELETE FROM unanswered WHERE id=?",
+                (pending_id,)
+            )
 
         flash("FAQ saved successfully.")
 
@@ -404,13 +507,17 @@ def save_faq():
 @app.post("/admin/delete/<any(faqs, unanswered):table>/<int:item_id>")
 @admin_required
 def delete(table, item_id):
-    query(f"DELETE FROM {table} WHERE id=?", (item_id,))
+    query(
+        f"DELETE FROM {table} WHERE id=?",
+        (item_id,)
+    )
+
     flash("Deleted successfully.")
     return redirect(url_for("admin"))
 
 
 # -------------------------
-# Expired or invalid page
+# CSRF error handling
 # -------------------------
 
 @app.errorhandler(CSRFError)
@@ -419,5 +526,11 @@ def handle_csrf_error(error):
     return redirect(url_for("login"))
 
 
+# -------------------------
+# Application entry point
+# -------------------------
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        debug=os.getenv("FLASK_DEBUG") == "1"
+    )
