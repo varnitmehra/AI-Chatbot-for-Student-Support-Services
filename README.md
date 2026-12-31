@@ -327,27 +327,14 @@ The application incorporates several basic security measures:
 | Port already in use | Stop the other process using the port or configure a different Flask port. |
 | Environment variables not loading | Check the `.env` filename and its location in the project root. |
 
-## 12. Future Improvements
-
-The project can be extended with additional capabilities:
-
-- Voice-based student interaction.
-- Multilingual chatbot support.
-- Document-based question answering.
-- Improved semantic search for FAQs.
-- Student notification system.
-- Integration with college academic portals.
-- Analytics and reporting for administrators.
-- Deployment on a cloud hosting platform.
-
-## 13. Limitations
+## 12. Limitations
 
 - AI responses depend on the availability and configuration of the Gemini API.
 - AI-generated information may not always be accurate and should be verified for important academic or administrative decisions.
 - The FAQ fallback uses basic keyword matching and may not understand every variation of a question.
 - The application requires further production-level security and deployment configuration before public institutional use.
 
-## 14. Contributing
+## 13. Contributing
 
 Contributions and suggestions are welcome.
 
@@ -360,7 +347,7 @@ If you would like to contribute:
 5. Commit your changes.
 6. Submit a pull request with a clear description.
 
-## 15. Disclaimer
+## 14. Disclaimer
 
 This project is developed for educational and academic purposes.
 
@@ -368,7 +355,7 @@ It is an independent student-support application and is not an official product 
 
 Information provided by the chatbot should be verified through the appropriate official college or university channels.
 
-## 16. License
+## 15. License
 
 No license has currently been specified for this repository. Unless a license is added, the project should not be assumed to be available for unrestricted reuse or redistribution.
 
